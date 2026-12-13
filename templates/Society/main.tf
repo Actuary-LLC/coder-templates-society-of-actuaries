@@ -63,7 +63,7 @@ variable "github_auth_id" {
 }
 
 variable "litellm_api_key" {
-  description = "Fallback LiteLLM API key when Coder user secrets are not used. Prefer the LITELLM_API_KEY user secret."
+  description = "Fallback LiteLLM API key when Coder user secrets are not used. Prefer the AISIX_API_KEY user secret."
   type        = string
   default     = ""
   sensitive   = true
@@ -152,7 +152,7 @@ resource "coder_agent" "main" {
       GITHUB_AUTH_ID = var.github_auth_id
       # LiteLLM gateway shared by OpenCode, code-server, and R (ellmer).
       AISIX_BASE_URL = data.coder_parameter.litellm_base_url.value
-      # Prefer the LITELLM_API_KEY Coder user secret (injected at runtime);
+      # Prefer the AISIX_API_KEY Coder user secret (injected at runtime);
       # this is only the build-time fallback.
       # Persistent user depot first so user-added Julia packages survive
       # container rebuilds; the image's baked depot stays available after it.
@@ -165,7 +165,7 @@ resource "coder_agent" "main" {
       GIT_COMMITTER_NAME  = coalesce(data.coder_workspace_owner.me.full_name, data.coder_workspace_owner.me.name)
       GIT_COMMITTER_EMAIL = data.coder_workspace_owner.me.email
     },
-    var.litellm_api_key != "" ? { LITELLM_API_KEY = var.litellm_api_key } : {},
+    var.litellm_api_key != "" ? { AISIX_API_KEY = var.litellm_api_key } : {},
   )
 
   # Block readiness until the startup script exits, so users never land in a
