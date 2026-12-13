@@ -2,7 +2,7 @@
 #
 # Boots a workspace for SOA coding exams (ATPA, PA, SRM) from a prebuilt
 # image with Python, R, Julia, RStudio Server, code-server, OpenCode (wired
-# to LiteLLM), and DuckDB/SQLite/SQL tooling. Optionally clones a GitHub
+# to AISIX), and DuckDB/SQLite/SQL tooling. Optionally clones a GitHub
 # repository into the persistent NAS-backed home.
 #
 # The directory name ("Society") is the template name pushed to Coder.
@@ -63,7 +63,7 @@ variable "github_auth_id" {
 }
 
 variable "litellm_api_key" {
-  description = "Fallback LiteLLM API key when Coder user secrets are not used. Prefer the AISIX_API_KEY user secret."
+  description = "Fallback AISIX API key when Coder user secrets are not used. Prefer the AISIX_API_KEY user secret."
   type        = string
   default     = ""
   sensitive   = true
@@ -126,8 +126,8 @@ data "coder_parameter" "git_repo_url" {
 
 data "coder_parameter" "litellm_base_url" {
   name         = "litellm_base_url"
-  display_name = "LiteLLM base URL"
-  description  = "Base URL of your LiteLLM proxy without the /v1 suffix. OpenCode, code-server (Continue), and R (ellmer) route model requests to this gateway. The default uses the shared 'litellm' overlay network (the service publishes no ports)."
+  display_name = "AISIX base URL"
+  description  = "Base URL of your AISIX proxy without the /v1 suffix. OpenCode, code-server (Continue), and R (ellmer) route model requests to this gateway. The default uses the shared 'litellm' overlay network (the service publishes no ports)."
   default      = "http://litellm_main:4000"
   icon         = "/emojis/1f916.png"
   mutable      = true
@@ -150,7 +150,7 @@ resource "coder_agent" "main" {
       # Consumed by scripts/startup.sh to sign the GitHub CLI in as the
       # workspace owner; empty means auto-detect.
       GITHUB_AUTH_ID = var.github_auth_id
-      # LiteLLM gateway shared by OpenCode, code-server, and R (ellmer).
+      # AISIX gateway shared by OpenCode, code-server, and R (ellmer).
       AISIX_BASE_URL = data.coder_parameter.litellm_base_url.value
       # Prefer the AISIX_API_KEY Coder user secret (injected at runtime);
       # this is only the build-time fallback.
@@ -354,7 +354,7 @@ resource "docker_container" "workspace" {
     container_path = "/home/coder"
   }
 
-  # Reach LiteLLM over the shared overlay network: the litellm service has no
+  # Reach AISIX over the shared overlay network: the litellm service has no
   # published ports (admin UI is lan-only via traefik), and container-to-
   # container traffic over the overlay (http://litellm_main:4000) avoids DNS
   # hairpin NAT and its TLS/streaming instability entirely. The network is
