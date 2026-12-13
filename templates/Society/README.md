@@ -32,7 +32,7 @@ A workspace for Society of Actuaries exams that involve coding — **ATPA**
 | `cpu` | `2` | yes | Relative CPU weight (`cpu_shares`). |
 | `memory` | `8` | yes | Memory limit in GB (8 GB is a comfortable floor for R/Julia/PyTorch). |
 | `git_repo_url` | *(empty)* | yes | Optional HTTPS GitHub URL to clone into `~/<repo>` on every start; supports `/tree/<branch>`. Empty = no clone. |
-| `litellm_base_url` | `http://litellm_main:4000` | yes | AISIX base URL without `/v1`. Default uses the shared `litellm` overlay network. |
+| `aisix_base_url` | `http://aisix_main:4000` | yes | AISIX base URL without `/v1`. Default uses the shared `aisix` overlay network. |
 
 *Mutable* parameters can be changed after workspace creation (triggering a rebuild).
 
@@ -41,7 +41,7 @@ Build-time variables (set at `coder templates push` time, not in the form):
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `github_auth_id` | *(empty)* | ID of the deployment's GitHub external auth provider (empty auto-detects `github`, then `coder-github-oauth`). |
-| `litellm_api_key` | *(empty)* | Fallback AISIX API key when user secrets are not used. Prefer the secret (below). |
+| `aisix_api_key` | *(empty)* | Fallback AISIX API key when user secrets are not used. Prefer the secret (below). |
 
 ## Secrets
 
@@ -59,12 +59,12 @@ template hardcodes credentials.
 
 ## AISIX
 
-The workspace connects to your AISIX instance over the shared **`litellm`
+The workspace connects to your AISIX instance over the shared **`aisix`
 overlay network** (the service publishes no ports). Prerequisite on the Docker
 host — the network must exist and be attachable:
 
 ```sh
-docker network create -d overlay --attachable litellm
+docker network create -d overlay --attachable aisix
 ```
 
 Consumers wired up out of the box (all reading `AISIX_BASE_URL` +
@@ -83,7 +83,7 @@ Quick check from the terminal:
 curl -H "Authorization: Bearer $AISIX_API_KEY" "$AISIX_BASE_URL/v1/models"
 ```
 
-Use a different gateway by changing the `litellm_base_url` parameter.
+Use a different gateway by changing the `aisix_base_url` parameter.
 
 ## GitHub repository cloning
 
@@ -298,7 +298,7 @@ packages, and git credentials persist.
   workspace shows "Preparing…" until the startup script exits.
 - **OpenCode/Continue can't reach the model**: check
   `curl "$AISIX_BASE_URL/v1/models"` with your key — the workspace must be
-  able to reach the AISIX service (default: `litellm` overlay network) and
+  able to reach the AISIX service (default: `aisix` overlay network) and
   the `AISIX_API_KEY` secret must exist.
 - **Private repo clone fails**: link GitHub under **Account → External
   Authentication**; `gh auth status` should list your account.
