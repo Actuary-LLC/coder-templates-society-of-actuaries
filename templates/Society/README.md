@@ -15,7 +15,7 @@ A workspace for Society of Actuaries exams that involve coding — **ATPA**
   browser (the PA exam toolchain is R + RStudio)
 - **[code-server](https://github.com/coder/code-server)** (VS Code in the
   browser) with the Python, R, and Julia extensions
-- **[OpenCode](https://opencode.ai)** wired to your **LiteLLM** instance
+- **[OpenCode](https://opencode.ai)** wired to your **AISIX** instance
   (model picker auto-populates from the proxy's `/v1/models` catalog)
 - **Databases**: [DuckDB](https://duckdb.org) and SQLite for CSV → SQL work,
   plus ODBC/SQL clients in all three languages for external databases
@@ -32,7 +32,7 @@ A workspace for Society of Actuaries exams that involve coding — **ATPA**
 | `cpu` | `2` | yes | Relative CPU weight (`cpu_shares`). |
 | `memory` | `8` | yes | Memory limit in GB (8 GB is a comfortable floor for R/Julia/PyTorch). |
 | `git_repo_url` | *(empty)* | yes | Optional HTTPS GitHub URL to clone into `~/<repo>` on every start; supports `/tree/<branch>`. Empty = no clone. |
-| `litellm_base_url` | `http://litellm_main:4000` | yes | LiteLLM base URL without `/v1`. Default uses the shared `litellm` overlay network. |
+| `litellm_base_url` | `http://litellm_main:4000` | yes | AISIX base URL without `/v1`. Default uses the shared `litellm` overlay network. |
 
 *Mutable* parameters can be changed after workspace creation (triggering a rebuild).
 
@@ -41,12 +41,12 @@ Build-time variables (set at `coder templates push` time, not in the form):
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `github_auth_id` | *(empty)* | ID of the deployment's GitHub external auth provider (empty auto-detects `github`, then `coder-github-oauth`). |
-| `litellm_api_key` | *(empty)* | Fallback LiteLLM API key when user secrets are not used. Prefer the secret (below). |
+| `litellm_api_key` | *(empty)* | Fallback AISIX API key when user secrets are not used. Prefer the secret (below). |
 
 ## Secrets
 
 ```sh
-# LiteLLM API key — injected into the workspace environment at runtime.
+# AISIX API key — injected into the workspace environment at runtime.
 coder secret create AISIX_API_KEY --env AISIX_API_KEY
 
 # Optional: protect the OpenCode web UI with a fixed password
@@ -57,9 +57,9 @@ coder secret create OPENCODE_PASSWORD --env OPENCODE_PASSWORD
 Secrets are per-user and never stored in the template. Nothing in this
 template hardcodes credentials.
 
-## LiteLLM
+## AISIX
 
-The workspace connects to your LiteLLM instance over the shared **`litellm`
+The workspace connects to your AISIX instance over the shared **`litellm`
 overlay network** (the service publishes no ports). Prerequisite on the Docker
 host — the network must exist and be attachable:
 
@@ -220,7 +220,7 @@ library(ellmer)
 chat <- chat_openai(
   base_url = paste0(Sys.getenv("AISIX_BASE_URL"), "/v1"),
   api_key  = Sys.getenv("AISIX_API_KEY"),
-  model    = "mimo-v2.6-pro"          # any model your LiteLLM catalog exposes
+  model    = "mimo-v2.6-pro"          # any model your AISIX catalog exposes
 )
 chat$chat("Explain the bias-variance tradeoff for a data science report.")
 ```
@@ -286,7 +286,7 @@ The workspace is a `docker_container` that runs `coder_agent`'s init script as
 its entrypoint. The image (`image/Dockerfile`, built by
 `.github/workflows/build-image.yml`) carries all languages and tools;
 `scripts/startup.sh` only starts services (code-server, RStudio Server,
-OpenCode), wires LiteLLM, and signs in `gh`. Stopping the workspace destroys
+OpenCode), wires AISIX, and signs in `gh`. Stopping the workspace destroys
 the container; a NAS bind mount holds `/home/coder` so files, user-installed
 packages, and git credentials persist.
 
@@ -298,7 +298,7 @@ packages, and git credentials persist.
   workspace shows "Preparing…" until the startup script exits.
 - **OpenCode/Continue can't reach the model**: check
   `curl "$AISIX_BASE_URL/v1/models"` with your key — the workspace must be
-  able to reach the LiteLLM service (default: `litellm` overlay network) and
+  able to reach the AISIX service (default: `litellm` overlay network) and
   the `AISIX_API_KEY` secret must exist.
 - **Private repo clone fails**: link GitHub under **Account → External
   Authentication**; `gh auth status` should list your account.
