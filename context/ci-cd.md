@@ -53,6 +53,21 @@ feature branches.
 
 Swap to another deployment by changing these two values — nothing else.
 
+### AI gateway credentials (not CI secrets)
+
+Templates wire workspaces to the AISIX gateway over the `aisix` overlay
+network (`http://aisix_main:4000`). The caller key is **per-user**, not a
+GitHub secret — each user stores it once:
+
+```sh
+coder secret create AISIX_API_KEY --env AISIX_API_KEY
+```
+
+Optionally, `coder templates push` can bake a fallback into the template with
+`--var aisix_api_key=<key>` (the sensitive `aisix_api_key` template variable,
+empty by default — prefer the user secret). CI does not pass this variable, so
+no `AISIX_API_KEY` GitHub secret is needed in this repository.
+
 ## CI identity setup (OSS deployments)
 
 Create a dedicated machine user so CI is decoupled from any personal account
