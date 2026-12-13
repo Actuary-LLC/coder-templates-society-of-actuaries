@@ -354,11 +354,13 @@ resource "docker_container" "workspace" {
     container_path = "/home/coder"
   }
 
-  # Reach AISIX over the shared overlay network: the aisix service has no
-  # published ports (admin UI is lan-only via traefik), and container-to-
-  # container traffic over the overlay (http://aisix_main:4000) avoids DNS
-  # hairpin NAT and its TLS/streaming instability entirely. The network is
-  # external and attachable: `docker network create -d overlay --attachable aisix`.
+  # Reach AISIX over the shared overlay network: the gateway publishes no
+  # ports (its API is lan-only via traefik at https://aisix.actuary.dev), and
+  # container-to-container traffic over the overlay (http://aisix_main:4000)
+  # avoids DNS hairpin NAT and its TLS/streaming instability entirely. The
+  # network is external and attachable — the aisix Deploy workflow creates it
+  # if missing; on a fresh host run
+  # `docker network create -d overlay --attachable aisix`.
   networks_advanced {
     name = "aisix"
   }
