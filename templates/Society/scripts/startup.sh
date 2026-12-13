@@ -128,7 +128,7 @@ cat >"$CONFIG" <<EOF
       "env": ["LITELLM_API_KEY"],
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "${LITELLM_BASE_URL:-http://litellm_main:4000}/v1",
+        "baseURL": "${AISIX_BASE_URL:-http://litellm_main:4000}/v1",
         "apiKey": "{env:LITELLM_API_KEY}"
       },
       "models": {
@@ -141,12 +141,12 @@ EOF
 
 # Register every model the LiteLLM proxy exposes so the full catalog is
 # available in OpenCode's model picker.
-if [ -z "${LITELLM_API_KEY:-}" ] || [ -z "${LITELLM_BASE_URL:-}" ] || ! command -v jq >/dev/null 2>&1; then
-  echo "Skipping LiteLLM model discovery (jq, LITELLM_API_KEY, or LITELLM_BASE_URL missing)."
+if [ -z "${LITELLM_API_KEY:-}" ] || [ -z "${AISIX_BASE_URL:-}" ] || ! command -v jq >/dev/null 2>&1; then
+  echo "Skipping LiteLLM model discovery (jq, LITELLM_API_KEY, or AISIX_BASE_URL missing)."
 else
-  DISCOVERED=$(curl -fsS -H "Authorization: Bearer ${LITELLM_API_KEY}" "${LITELLM_BASE_URL}/v1/models" 2>/dev/null | jq '[.data[]?.id | select(. != null) | {key: ., value: {name: .}}] | from_entries' 2>/dev/null || echo "{}")
+  DISCOVERED=$(curl -fsS -H "Authorization: Bearer ${LITELLM_API_KEY}" "${AISIX_BASE_URL}/v1/models" 2>/dev/null | jq '[.data[]?.id | select(. != null) | {key: ., value: {name: .}}] | from_entries' 2>/dev/null || echo "{}")
   if [ -z "${DISCOVERED}" ] || [ "${DISCOVERED}" = "{}" ]; then
-    echo "Warning: could not discover LiteLLM models at ${LITELLM_BASE_URL}/v1/models; keeping only the configured default model."
+    echo "Warning: could not discover LiteLLM models at ${AISIX_BASE_URL}/v1/models; keeping only the configured default model."
   else
     jq --argjson extra "${DISCOVERED}" '.providers.litellm.models = ((.providers.litellm.models // {}) + $extra)' "$CONFIG" >"$CONFIG.tmp" \
       && mv "$CONFIG.tmp" "$CONFIG" \
@@ -200,9 +200,9 @@ fi
 # Written even if Continue is missing so it picks up on first launch. The
 # file holds the API key, so it stays mode 0600 in the user's home.
 CONTINUE_CONFIG="${HOME}/.continue/config.yaml"
-if [ -n "${LITELLM_API_KEY:-}" ] && [ -n "${LITELLM_BASE_URL:-}" ]; then
+if [ -n "${LITELLM_API_KEY:-}" ] && [ -n "${AISIX_BASE_URL:-}" ]; then
   mkdir -p "${HOME}/.continue"
-  FIRST_MODEL=$(curl -fsS -H "Authorization: Bearer ${LITELLM_API_KEY}" "${LITELLM_BASE_URL}/v1/models" 2>/dev/null \
+  FIRST_MODEL=$(curl -fsS -H "Authorization: Bearer ${LITELLM_API_KEY}" "${AISIX_BASE_URL}/v1/models" 2>/dev/null \
     | jq -r '.data[0]?.id // empty' 2>/dev/null || true)
   cat >"$CONTINUE_CONFIG" <<EOF
 name: LiteLLM Assistant
@@ -212,7 +212,7 @@ models:
   - name: LiteLLM
     provider: openai
     model: ${FIRST_MODEL:-mimo-v2.6-pro}
-    apiBase: ${LITELLM_BASE_URL}/v1
+    apiBase: ${AISIX_BASE_URL}/v1
     apiKey: ${LITELLM_API_KEY}
     roles:
       - chat
