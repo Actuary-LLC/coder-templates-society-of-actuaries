@@ -46,7 +46,9 @@ Build-time variables (set at `coder templates push` time, not in the form):
 ## Secrets
 
 ```sh
-# AISIX API key — injected into the workspace environment at runtime.
+# AISIX caller key — the 'coder' service key minted in the aisix repo
+# (only its sha256 is committed there; the plaintext is yours) — injected
+# into the workspace environment at runtime.
 coder secret create AISIX_API_KEY --env AISIX_API_KEY
 
 # Optional: protect the OpenCode web UI with a fixed password
