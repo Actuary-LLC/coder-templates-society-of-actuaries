@@ -151,7 +151,7 @@ resource "coder_agent" "main" {
       # workspace owner; empty means auto-detect.
       GITHUB_AUTH_ID = var.github_auth_id
       # LiteLLM gateway shared by OpenCode, code-server, and R (ellmer).
-      LITELLM_BASE_URL = data.coder_parameter.litellm_base_url.value
+      AISIX_BASE_URL = data.coder_parameter.litellm_base_url.value
       # Prefer the LITELLM_API_KEY Coder user secret (injected at runtime);
       # this is only the build-time fallback.
       # Persistent user depot first so user-added Julia packages survive
