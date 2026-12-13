@@ -47,7 +47,7 @@ Build-time variables (set at `coder templates push` time, not in the form):
 
 ```sh
 # LiteLLM API key — injected into the workspace environment at runtime.
-coder secret create LITELLM_API_KEY --env LITELLM_API_KEY
+coder secret create AISIX_API_KEY --env AISIX_API_KEY
 
 # Optional: protect the OpenCode web UI with a fixed password
 # (otherwise a generated one is kept in ~/.config/opencode/web-password).
@@ -68,19 +68,19 @@ docker network create -d overlay --attachable litellm
 ```
 
 Consumers wired up out of the box (all reading `AISIX_BASE_URL` +
-`LITELLM_API_KEY` from the environment):
+`AISIX_API_KEY` from the environment):
 
 | Tool | How it connects |
 |------|-----------------|
 | **OpenCode** (web + CLI apps) | OpenAI-compatible provider at `<base>/v1`; every model from `/v1/models` is registered in the model picker. |
 | **code-server** | [Continue](https://continue.dev) extension preconfigured (`~/.continue/config.yaml`) against `<base>/v1`. |
 | **R / RStudio** | the [`ellmer`](https://ellmer.tidyverse.org) package (example below). |
-| anything else | the `AISIX_BASE_URL` / `LITELLM_API_KEY` environment variables are available in every shell and session. |
+| anything else | the `AISIX_BASE_URL` / `AISIX_API_KEY` environment variables are available in every shell and session. |
 
 Quick check from the terminal:
 
 ```sh
-curl -H "Authorization: Bearer $LITELLM_API_KEY" "$AISIX_BASE_URL/v1/models"
+curl -H "Authorization: Bearer $AISIX_API_KEY" "$AISIX_BASE_URL/v1/models"
 ```
 
 Use a different gateway by changing the `litellm_base_url` parameter.
@@ -219,7 +219,7 @@ library(ellmer)
 
 chat <- chat_openai(
   base_url = paste0(Sys.getenv("AISIX_BASE_URL"), "/v1"),
-  api_key  = Sys.getenv("LITELLM_API_KEY"),
+  api_key  = Sys.getenv("AISIX_API_KEY"),
   model    = "mimo-v2.6-pro"          # any model your LiteLLM catalog exposes
 )
 chat$chat("Explain the bias-variance tradeoff for a data science report.")
@@ -299,7 +299,7 @@ packages, and git credentials persist.
 - **OpenCode/Continue can't reach the model**: check
   `curl "$AISIX_BASE_URL/v1/models"` with your key — the workspace must be
   able to reach the LiteLLM service (default: `litellm` overlay network) and
-  the `LITELLM_API_KEY` secret must exist.
+  the `AISIX_API_KEY` secret must exist.
 - **Private repo clone fails**: link GitHub under **Account → External
   Authentication**; `gh auth status` should list your account.
 - **code-server won't open**: `/tmp/code-server.log` inside the workspace has
