@@ -102,7 +102,7 @@ RUN curl -fsSL -o /tmp/code-server.tar.gz \
     && ln -s "/opt/code-server-${CODE_SERVER_VERSION}-linux-amd64/bin/code-server" /usr/local/bin/code-server \
     && rm /tmp/code-server.tar.gz
 
-# --- OpenCode (AI assistant wired to LiteLLM at startup) ---------------------
+# --- OpenCode (AI assistant wired to AISIX at startup) ---------------------
 RUN curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path \
     && mv /root/.opencode /opt/opencode \
     && ln -s /opt/opencode/bin/opencode /usr/local/bin/opencode \
