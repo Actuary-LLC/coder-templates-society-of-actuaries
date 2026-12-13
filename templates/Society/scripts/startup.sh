@@ -121,14 +121,14 @@ cat >"$CONFIG" <<EOF
 {
   "\$schema": "https://opencode.ai/config.json",
   "update": "disable",
-  "model": "litellm/mimo-v2.6-pro",
+  "model": "aisix/mimo-v2.6-pro",
   "providers": {
-    "litellm": {
+    "aisix": {
       "name": "AISIX",
       "env": ["AISIX_API_KEY"],
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "${AISIX_BASE_URL:-http://litellm_main:4000}/v1",
+        "baseURL": "${AISIX_BASE_URL:-http://aisix_main:4000}/v1",
         "apiKey": "{env:AISIX_API_KEY}"
       },
       "models": {
@@ -148,9 +148,9 @@ else
   if [ -z "${DISCOVERED}" ] || [ "${DISCOVERED}" = "{}" ]; then
     echo "Warning: could not discover AISIX models at ${AISIX_BASE_URL}/v1/models; keeping only the configured default model."
   else
-    jq --argjson extra "${DISCOVERED}" '.providers.litellm.models = ((.providers.litellm.models // {}) + $extra)' "$CONFIG" >"$CONFIG.tmp" \
+    jq --argjson extra "${DISCOVERED}" '.providers.aisix.models = ((.providers.aisix.models // {}) + $extra)' "$CONFIG" >"$CONFIG.tmp" \
       && mv "$CONFIG.tmp" "$CONFIG" \
-      && echo "Registered $(jq '.providers.litellm.models | length' "$CONFIG") AISIX models in OpenCode." \
+      && echo "Registered $(jq '.providers.aisix.models | length' "$CONFIG") AISIX models in OpenCode." \
       || echo "Warning: could not merge the discovered AISIX models."
   fi
 fi
