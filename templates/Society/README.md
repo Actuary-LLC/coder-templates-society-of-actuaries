@@ -61,7 +61,9 @@ template hardcodes credentials.
 
 The workspace connects to your AISIX instance over the shared **`aisix`
 overlay network** (the service publishes no ports). Prerequisite on the Docker
-host — the network must exist and be attachable:
+host — the network must exist and be attachable (the AISIX Deploy workflow's
+"Ensure overlay networks" step creates it automatically; run this manually
+only on a fresh host):
 
 ```sh
 docker network create -d overlay --attachable aisix
