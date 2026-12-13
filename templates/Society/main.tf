@@ -62,7 +62,7 @@ variable "github_auth_id" {
   default     = ""
 }
 
-variable "litellm_api_key" {
+variable "aisix_api_key" {
   description = "Fallback AISIX API key when Coder user secrets are not used. Prefer the AISIX_API_KEY user secret."
   type        = string
   default     = ""
@@ -124,11 +124,11 @@ data "coder_parameter" "git_repo_url" {
   order        = 4
 }
 
-data "coder_parameter" "litellm_base_url" {
-  name         = "litellm_base_url"
+data "coder_parameter" "aisix_base_url" {
+  name         = "aisix_base_url"
   display_name = "AISIX base URL"
-  description  = "Base URL of your AISIX proxy without the /v1 suffix. OpenCode, code-server (Continue), and R (ellmer) route model requests to this gateway. The default uses the shared 'litellm' overlay network (the service publishes no ports)."
-  default      = "http://litellm_main:4000"
+  description  = "Base URL of your AISIX proxy without the /v1 suffix. OpenCode, code-server (Continue), and R (ellmer) route model requests to this gateway. The default uses the shared 'aisix' overlay network (the service publishes no ports)."
+  default      = "http://aisix_main:4000"
   icon         = "/emojis/1f916.png"
   mutable      = true
   order        = 5
@@ -151,7 +151,7 @@ resource "coder_agent" "main" {
       # workspace owner; empty means auto-detect.
       GITHUB_AUTH_ID = var.github_auth_id
       # AISIX gateway shared by OpenCode, code-server, and R (ellmer).
-      AISIX_BASE_URL = data.coder_parameter.litellm_base_url.value
+      AISIX_BASE_URL = data.coder_parameter.aisix_base_url.value
       # Prefer the AISIX_API_KEY Coder user secret (injected at runtime);
       # this is only the build-time fallback.
       # Persistent user depot first so user-added Julia packages survive
@@ -165,7 +165,7 @@ resource "coder_agent" "main" {
       GIT_COMMITTER_NAME  = coalesce(data.coder_workspace_owner.me.full_name, data.coder_workspace_owner.me.name)
       GIT_COMMITTER_EMAIL = data.coder_workspace_owner.me.email
     },
-    var.litellm_api_key != "" ? { AISIX_API_KEY = var.litellm_api_key } : {},
+    var.aisix_api_key != "" ? { AISIX_API_KEY = var.aisix_api_key } : {},
   )
 
   # Block readiness until the startup script exits, so users never land in a
@@ -354,13 +354,13 @@ resource "docker_container" "workspace" {
     container_path = "/home/coder"
   }
 
-  # Reach AISIX over the shared overlay network: the litellm service has no
+  # Reach AISIX over the shared overlay network: the aisix service has no
   # published ports (admin UI is lan-only via traefik), and container-to-
-  # container traffic over the overlay (http://litellm_main:4000) avoids DNS
+  # container traffic over the overlay (http://aisix_main:4000) avoids DNS
   # hairpin NAT and its TLS/streaming instability entirely. The network is
-  # external and attachable: `docker network create -d overlay --attachable litellm`.
+  # external and attachable: `docker network create -d overlay --attachable aisix`.
   networks_advanced {
-    name = "litellm"
+    name = "aisix"
   }
 
   labels {
