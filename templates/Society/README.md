@@ -67,7 +67,7 @@ host — the network must exist and be attachable:
 docker network create -d overlay --attachable litellm
 ```
 
-Consumers wired up out of the box (all reading `LITELLM_BASE_URL` +
+Consumers wired up out of the box (all reading `AISIX_BASE_URL` +
 `LITELLM_API_KEY` from the environment):
 
 | Tool | How it connects |
@@ -75,12 +75,12 @@ Consumers wired up out of the box (all reading `LITELLM_BASE_URL` +
 | **OpenCode** (web + CLI apps) | OpenAI-compatible provider at `<base>/v1`; every model from `/v1/models` is registered in the model picker. |
 | **code-server** | [Continue](https://continue.dev) extension preconfigured (`~/.continue/config.yaml`) against `<base>/v1`. |
 | **R / RStudio** | the [`ellmer`](https://ellmer.tidyverse.org) package (example below). |
-| anything else | the `LITELLM_BASE_URL` / `LITELLM_API_KEY` environment variables are available in every shell and session. |
+| anything else | the `AISIX_BASE_URL` / `LITELLM_API_KEY` environment variables are available in every shell and session. |
 
 Quick check from the terminal:
 
 ```sh
-curl -H "Authorization: Bearer $LITELLM_API_KEY" "$LITELLM_BASE_URL/v1/models"
+curl -H "Authorization: Bearer $LITELLM_API_KEY" "$AISIX_BASE_URL/v1/models"
 ```
 
 Use a different gateway by changing the `litellm_base_url` parameter.
@@ -218,7 +218,7 @@ Port = 5432
 library(ellmer)
 
 chat <- chat_openai(
-  base_url = paste0(Sys.getenv("LITELLM_BASE_URL"), "/v1"),
+  base_url = paste0(Sys.getenv("AISIX_BASE_URL"), "/v1"),
   api_key  = Sys.getenv("LITELLM_API_KEY"),
   model    = "mimo-v2.6-pro"          # any model your LiteLLM catalog exposes
 )
@@ -297,7 +297,7 @@ packages, and git credentials persist.
   `/var/log/rstudio/rstudio-server/rserver.log` inside the workspace. The
   workspace shows "Preparing…" until the startup script exits.
 - **OpenCode/Continue can't reach the model**: check
-  `curl "$LITELLM_BASE_URL/v1/models"` with your key — the workspace must be
+  `curl "$AISIX_BASE_URL/v1/models"` with your key — the workspace must be
   able to reach the LiteLLM service (default: `litellm` overlay network) and
   the `LITELLM_API_KEY` secret must exist.
 - **Private repo clone fails**: link GitHub under **Account → External
