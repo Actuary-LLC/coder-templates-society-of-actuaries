@@ -3,7 +3,7 @@
 # Keep it idempotent: the home directory persists across starts, but the
 # container filesystem may be rebuilt from scratch. Heavy tooling (Python,
 # R, Julia, RStudio Server, code-server, OpenCode) is baked into the image
-# (image/Dockerfile); this script only starts services and wires up LiteLLM.
+# (image/Dockerfile); this script only starts services and wires up AISIX.
 set -euo pipefail
 
 export PATH="$HOME/.local/bin:$PATH"
@@ -34,7 +34,7 @@ fi
 # --- RStudio Server ---------------------------------------------------------
 # Single-user mode: rserver runs with authentication disabled (--auth-none)
 # and drops privileges to the workspace user (--server-user). Started via
-# sudo -E so RStudio sessions inherit the agent environment (LiteLLM vars,
+# sudo -E so RStudio sessions inherit the agent environment (AISIX vars,
 # JULIA_DEPOT_PATH, ...). The image's /etc/rstudio/rserver.conf sets the
 # default port, auth-none, and the R path.
 if ! pgrep -f '[r]server --www-port' >/dev/null 2>&1 && [ -x /usr/lib/rstudio-server/bin/rserver ]; then
@@ -96,7 +96,7 @@ else
   fi
 fi
 
-# --- OpenCode (AI assistant wired to LiteLLM) -------------------------------
+# --- OpenCode (AI assistant wired to AISIX) -------------------------------
 # Install OpenCode if the image does not provide it. https://opencode.ai/install
 # only serves OpenCode 1.x; the 2.x line installs from /v2/install.
 if ! command -v opencode >/dev/null 2>&1; then
@@ -114,7 +114,7 @@ export PATH="${HOME}/.opencode/bin:${PATH}"
 
 OPENCODE_PORT=4096
 
-# Write the OpenCode configuration (LiteLLM provider + default model).
+# Write the OpenCode configuration (AISIX provider + default model).
 CONFIG="${HOME}/.config/opencode/opencode.json"
 mkdir -p "${HOME}/.config/opencode"
 cat >"$CONFIG" <<EOF
@@ -124,7 +124,7 @@ cat >"$CONFIG" <<EOF
   "model": "litellm/mimo-v2.6-pro",
   "providers": {
     "litellm": {
-      "name": "LiteLLM",
+      "name": "AISIX",
       "env": ["AISIX_API_KEY"],
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
@@ -139,19 +139,19 @@ cat >"$CONFIG" <<EOF
 }
 EOF
 
-# Register every model the LiteLLM proxy exposes so the full catalog is
+# Register every model the AISIX proxy exposes so the full catalog is
 # available in OpenCode's model picker.
 if [ -z "${AISIX_API_KEY:-}" ] || [ -z "${AISIX_BASE_URL:-}" ] || ! command -v jq >/dev/null 2>&1; then
-  echo "Skipping LiteLLM model discovery (jq, AISIX_API_KEY, or AISIX_BASE_URL missing)."
+  echo "Skipping AISIX model discovery (jq, AISIX_API_KEY, or AISIX_BASE_URL missing)."
 else
   DISCOVERED=$(curl -fsS -H "Authorization: Bearer ${AISIX_API_KEY}" "${AISIX_BASE_URL}/v1/models" 2>/dev/null | jq '[.data[]?.id | select(. != null) | {key: ., value: {name: .}}] | from_entries' 2>/dev/null || echo "{}")
   if [ -z "${DISCOVERED}" ] || [ "${DISCOVERED}" = "{}" ]; then
-    echo "Warning: could not discover LiteLLM models at ${AISIX_BASE_URL}/v1/models; keeping only the configured default model."
+    echo "Warning: could not discover AISIX models at ${AISIX_BASE_URL}/v1/models; keeping only the configured default model."
   else
     jq --argjson extra "${DISCOVERED}" '.providers.litellm.models = ((.providers.litellm.models // {}) + $extra)' "$CONFIG" >"$CONFIG.tmp" \
       && mv "$CONFIG.tmp" "$CONFIG" \
-      && echo "Registered $(jq '.providers.litellm.models | length' "$CONFIG") LiteLLM models in OpenCode." \
-      || echo "Warning: could not merge the discovered LiteLLM models."
+      && echo "Registered $(jq '.providers.litellm.models | length' "$CONFIG") AISIX models in OpenCode." \
+      || echo "Warning: could not merge the discovered AISIX models."
   fi
 fi
 
@@ -196,7 +196,7 @@ else
   echo "Warning: OpenCode is not installed; the OpenCode apps will not work."
 fi
 
-# --- LiteLLM config for code-server (Continue extension) --------------------
+# --- AISIX config for code-server (Continue extension) --------------------
 # Written even if Continue is missing so it picks up on first launch. The
 # file holds the API key, so it stays mode 0600 in the user's home.
 CONTINUE_CONFIG="${HOME}/.continue/config.yaml"
@@ -205,11 +205,11 @@ if [ -n "${AISIX_API_KEY:-}" ] && [ -n "${AISIX_BASE_URL:-}" ]; then
   FIRST_MODEL=$(curl -fsS -H "Authorization: Bearer ${AISIX_API_KEY}" "${AISIX_BASE_URL}/v1/models" 2>/dev/null \
     | jq -r '.data[0]?.id // empty' 2>/dev/null || true)
   cat >"$CONTINUE_CONFIG" <<EOF
-name: LiteLLM Assistant
+name: AISIX Assistant
 version: 1.0.0
 schema: v1
 models:
-  - name: LiteLLM
+  - name: AISIX
     provider: openai
     model: ${FIRST_MODEL:-mimo-v2.6-pro}
     apiBase: ${AISIX_BASE_URL}/v1
@@ -228,7 +228,7 @@ context:
   - provider: codebase
 EOF
   chmod 600 "$CONTINUE_CONFIG"
-  echo "Configured the Continue extension (code-server) for LiteLLM."
+  echo "Configured the Continue extension (code-server) for AISIX."
 fi
 
 # --- csv2db helper ----------------------------------------------------------
